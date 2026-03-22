@@ -1,0 +1,19 @@
+{
+  "version": "2.0",
+  "type": "REQUEST",
+  "routeArn": "arn:aws:execute-api:eu-west-1:123456789012:api-id/$default/POST/transactions",
+  "identitySource": [
+    "my-secret-api-key"
+  ],
+  "routeKey": "POST /transactions",
+  "rawPath": "/transactions",
+  "headers": {
+    "x-api-key": "my-secret-api-key"
+  },
+  "requestContext": {
+    "http": {
+      "method": "POST",
+      "path": "/transactions"
+    }
+  }
+}
