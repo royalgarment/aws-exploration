@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ryanwoolf.authorizer.model.AuthorizerResponse;
 import com.ryanwoolf.authorizer.model.PartnerRecord;
-import com.ryanwoolf.authorizer.service.HashingService;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -23,8 +22,7 @@ class PartnerApiKeyAuthorizerTest {
         Map<String, Object> event = loadSampleEvent();
 
         PartnerApiKeyAuthorizer authorizer = new PartnerApiKeyAuthorizer(
-                apiKeyHash -> new PartnerRecord(apiKeyHash, "acme", true),
-                new HashingService());
+                apiKey -> new PartnerRecord("acme", true));
 
         AuthorizerResponse response = authorizer.handleRequest(event, new TestLambdaContext());
 
@@ -37,9 +35,7 @@ class PartnerApiKeyAuthorizerTest {
     void handleRequest_withSampleHttpApiV2Event_deniesWhenPartnerMissing() throws Exception {
         Map<String, Object> event = loadSampleEvent();
 
-        PartnerApiKeyAuthorizer authorizer = new PartnerApiKeyAuthorizer(
-                apiKeyHash -> null,
-                new HashingService());
+        PartnerApiKeyAuthorizer authorizer = new PartnerApiKeyAuthorizer(apiKey -> null);
 
         AuthorizerResponse response = authorizer.handleRequest(event, new TestLambdaContext());
 

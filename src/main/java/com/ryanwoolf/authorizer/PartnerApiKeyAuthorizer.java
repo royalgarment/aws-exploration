@@ -4,7 +4,6 @@ import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.ryanwoolf.authorizer.model.AuthorizerResponse;
 import com.ryanwoolf.authorizer.model.PartnerRecord;
-import com.ryanwoolf.authorizer.service.HashingService;
 import com.ryanwoolf.authorizer.service.PartnerLookup;
 import com.ryanwoolf.authorizer.service.PartnerLookupService;
 
@@ -14,20 +13,19 @@ import java.util.Map;
 public class PartnerApiKeyAuthorizer implements RequestHandler<Map<String, Object>, AuthorizerResponse> {
 
     private final PartnerLookup partnerLookup;
-    private final HashingService hashingService;
 
     public PartnerApiKeyAuthorizer() {
-        this(new PartnerLookupService(), new HashingService());
+        this(new PartnerLookupService());
     }
 
-    PartnerApiKeyAuthorizer(PartnerLookup partnerLookup, HashingService hashingService) {
+    PartnerApiKeyAuthorizer(PartnerLookup partnerLookup) {
         this.partnerLookup = partnerLookup;
-        this.hashingService = hashingService;
     }
 
     @Override
     public AuthorizerResponse handleRequest(Map<String, Object> event, Context context) {
-        context.getLogger().log("Received authorizer event: " + event);
+        Object routeKey = event.get("routeKey");
+        context.getLogger().log("Authorizer invoked: " + (routeKey != null ? routeKey : "unknown"));
 
         String apiKey = extractApiKey(event);
 
@@ -35,7 +33,7 @@ public class PartnerApiKeyAuthorizer implements RequestHandler<Map<String, Objec
             return AuthorizerResponse.denied();
         }
 
-        PartnerRecord partner = partnerLookup.findByApiKeyHash(apiKey);
+        PartnerRecord partner = partnerLookup.findByApiKey(apiKey);
 
         if (partner == null || !partner.enabled()) {
             return AuthorizerResponse.denied();

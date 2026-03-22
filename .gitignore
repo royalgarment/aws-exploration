@@ -8,3 +8,4 @@ dependency-reduced-pom.xml
 .idea/vcs.xml
 .vscode/settings.json
 target/
+.env
