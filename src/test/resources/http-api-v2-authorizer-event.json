@@ -8,7 +8,8 @@
   "routeKey": "POST /transactions",
   "rawPath": "/transactions",
   "headers": {
-    "x-api-key": "my-secret-api-key"
+    "x-api-key": "my-secret-api-key",
+    "x-partner-id": "partner-a"
   },
   "requestContext": {
     "http": {

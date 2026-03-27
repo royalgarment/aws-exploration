@@ -22,7 +22,7 @@ class PartnerApiKeyAuthorizerTest {
         Map<String, Object> event = loadSampleEvent();
 
         PartnerApiKeyAuthorizer authorizer = new PartnerApiKeyAuthorizer(
-                apiKey -> new PartnerRecord("acme", true));
+                (partnerId, apiKey) -> new PartnerRecord("acme", true));
 
         AuthorizerResponse response = authorizer.handleRequest(event, new TestLambdaContext());
 
@@ -35,7 +35,7 @@ class PartnerApiKeyAuthorizerTest {
     void handleRequest_withSampleHttpApiV2Event_deniesWhenPartnerMissing() throws Exception {
         Map<String, Object> event = loadSampleEvent();
 
-        PartnerApiKeyAuthorizer authorizer = new PartnerApiKeyAuthorizer(apiKey -> null);
+        PartnerApiKeyAuthorizer authorizer = new PartnerApiKeyAuthorizer((partnerId, apiKey) -> null);
 
         AuthorizerResponse response = authorizer.handleRequest(event, new TestLambdaContext());
 

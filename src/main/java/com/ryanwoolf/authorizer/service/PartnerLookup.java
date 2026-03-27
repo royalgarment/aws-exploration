@@ -4,5 +4,5 @@ import com.ryanwoolf.authorizer.model.PartnerRecord;
 
 public interface PartnerLookup {
 
-    PartnerRecord findByApiKey(String apiKey);
+    PartnerRecord findByPartnerIdAndApiKey(String partnerId, String apiKey);
 }

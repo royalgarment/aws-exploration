@@ -28,26 +28,42 @@ public class PartnerApiKeyAuthorizer implements RequestHandler<Map<String, Objec
         context.getLogger().log("Authorizer invoked: " + (routeKey != null ? routeKey : "unknown"));
 
         String apiKey = extractApiKey(event);
+        String partnerId = extractPartnerId(event);
+        context.getLogger().log(
+                "Headers parsed: hasApiKey=" + (apiKey != null && !apiKey.isBlank())
+                        + ", partnerId=" + partnerId);
 
-        if (apiKey == null || apiKey.isBlank()) {
+        if (apiKey == null || apiKey.isBlank() || partnerId == null || partnerId.isBlank()) {
+            context.getLogger().log("Authorization denied: missing x-api-key or x-partner-id header");
             return AuthorizerResponse.denied();
         }
 
-        PartnerRecord partner = partnerLookup.findByApiKey(apiKey);
+        PartnerRecord partner = partnerLookup.findByPartnerIdAndApiKey(partnerId, apiKey);
 
         if (partner == null || !partner.enabled()) {
+            context.getLogger().log(
+                    "Authorization denied: partner missing, hash mismatch, or partner disabled for partnerId="
+                            + partnerId);
             return AuthorizerResponse.denied();
         }
 
         Map<String, Object> ctx = new HashMap<>();
         ctx.put("partner", partner.partner());
         ctx.put("authorized", true);
+        context.getLogger().log("Authorization allowed for partnerId=" + partnerId + ", partner=" + partner.partner());
 
         return AuthorizerResponse.allowed(ctx);
     }
 
-    @SuppressWarnings("unchecked")
     private String extractApiKey(Map<String, Object> event) {
+        return extractHeader(event, "x-api-key");
+    }
+
+    private String extractPartnerId(Map<String, Object> event) {
+        return extractHeader(event, "x-partner-id");
+    }
+
+    private String extractHeader(Map<String, Object> event, String headerName) {
         Object headersObj = event.get("headers");
         if (!(headersObj instanceof Map<?, ?> headers)) {
             return null;
@@ -55,7 +71,7 @@ public class PartnerApiKeyAuthorizer implements RequestHandler<Map<String, Objec
 
         for (Map.Entry<?, ?> entry : headers.entrySet()) {
             String key = String.valueOf(entry.getKey());
-            if ("x-api-key".equalsIgnoreCase(key)) {
+            if (headerName.equalsIgnoreCase(key)) {
                 return String.valueOf(entry.getValue());
             }
         }
